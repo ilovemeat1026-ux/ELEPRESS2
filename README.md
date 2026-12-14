@@ -1,8 +1,12 @@
-# ELEPRESS2 — G1 电梯按钮自主按压 (r3z0608retest04)
+# ELEPRESS2 — G1 电梯按钮自主按压 (r3z0608retest04b, 冻结版)
 
 宇树 G1 EDU+ 人形机器人**自主按电梯按钮**的完整可运行包。本仓库是
-`run_forward_soft_r3z0608retest04.py` 这条“视觉对中 → 底盘微调 → 伸臂按压”流程
+`run_forward_soft_r3z0608retest04b.py` 这条“视觉对中 → 底盘微调 → 伸臂按压”流程
 所依赖的全部代码、C++ 源/头文件、预编译 aarch64 二进制、URDF/网格、视觉服务与配置。
+
+> **版本说明**：本包对应 2026-12-14 17:48 冻结的 retest04b（依据同机快照
+> `BASELINE_20261214_1748`）。**此仓库只放这一版**；另一个仓库 `ELEPRESS`
+> 里的 r3z02/r3z03 是不同版本，两边不要混用。retest04 与 wiggle6 仅作历史参考保留。
 
 > ⚠️ **安全**：本包所有运动均为**人工启动**。运行脚本在终端等待人工输入 `RUN` 才会
 > 让底盘/手臂运动；不存在自动上电即动。实跑前必须先确认机器人站位、周围无人，
@@ -17,13 +21,15 @@
 
 ```
 ELEPRESS2/                          # = $HOME (或任意工作根)
-├── GuideBot_goal_press_11/         # ★ 主流程：run_forward_soft_r3z0608retest04.py
-│   ├── run_forward_soft_r3z0608retest04.py
+├── GuideBot_goal_press_11/         # ★ 主流程：run_forward_soft_r3z0608retest04b.py
+│   ├── run_forward_soft_r3z0608retest04b.py  # ★ 现役入口
+│   ├── run_forward_soft_r3z0608retest04.py   # 历史参考 (旧入口, 勿用)
 │   ├── run_residual3.py            # 模块路径/工具 (被主流程 import)
 │   ├── approach_scene.py           # 墙面观测 (被 run_residual3 import)
 │   ├── approach_scene_avg_nodepth4_lock.py   # 现用视觉观测 (高度锁定, 不跳按钮)
 │   ├── stance.py                   # 站位搜索
-│   ├── press_contact_planner_wiggle6.py      # 按压规划 (最深 -0.0293m + 四向扫)
+│   ├── press_contact_planner_wiggle7.py      # ★ 按压规划 (1cm半径3轮四向扫, ≥10次深按)
+│   ├── press_contact_planner_wiggle6.py      # 历史参考 (旧规划, 勿用)
 │   ├── base_adjust_soft4.cpp       # 底盘微调源码
 │   ├── base_policy.hpp / goal_policy.hpp
 │   ├── leg_speed_probe.cpp
@@ -117,16 +123,22 @@ cd GuideBot_vision_fast_20261213b
 
 ```bash
 cd GuideBot_goal_press_11
-OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest04.py
+OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest04b.py
 ```
 
 流程（终端会打印状态，**在提示处由人工输入 `RUN` 放行**）：
 
 1. 视觉观测确定目标按钮与墙面法向（`[WAIT_VISION]`/`[WAIT_SCENE]` 阶段保持停车）。
-2. 底盘用 `build/base_adjust_soft4` 做小步对中逼近（速度仅 `.25/.30` m/s，带漂移/急停守卫）。
+2. 底盘用 `build/base_adjust_soft4` 小步对中逼近（速度仅 `.25/.30` m/s，带漂移/急停守卫）。
+   retest04b 的接近策略：横向站点 `ty=-6.5cm`（配合手臂 `AIM_LEFT_M=+4cm`，目标 y≈-0.025
+   可达），站位带 `tx 0.466~0.486m`；只在近站、有真实法向的可行区才调用手臂规划，
+   同一站位失败结果不重复计算；失败原因定向调站位（贴墙→后退，IK/不可达→前移）；
+   近站后异常跳变的粗测帧用 `[SANITY]` 丢弃；可重试的预检错误不再直接退出。
 3. 到位后举手右臂，用 `arm_residual3/build/target_press_quick_deep7_retest04` 执行
-   `press_contact_planner_wiggle6` 的规划：最深按压 **-0.0293 m**，并在接触面上做
-   上/下/左/右四向扫以确保按亮。
+   `press_contact_planner_wiggle7` 的规划：最深按压 **-0.0293 m**；在接触面上以
+   **1cm 半径做 3 轮上/下/左/右扫按**，每个方向回最深中心再按一次（共 ≥10 次），
+   末尾停在最深中心姿，确保按亮。对准到位后脚本检测到 `[PRESS_READY]` 会
+   **自动发 PRESS**（起点 `RUN` 仍人工输入；随时可 `r` 收回 / `Ctrl+C` 取消）。
 4. 接触守卫 `contact_guard_quick_r3g`：力矩为手臂自身负载时会“继续按”，真正的
    跟踪误差/堵转才停（阈值经过实跑标定，非贴墙即停）。
 5. 运行产物：`~/.local/state/guidebot/auto_wall_press_forward_soft_01/<时间戳>/`
@@ -134,6 +146,21 @@ OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest04.py
 
 **前置**：先停掉其他会动的程序（`guidebot-nav-guard` docker、`target_press*`、
 `base_adjust*`、`right_arm_*`）。脚本 `conflicts()` 会检测并拒绝启动，避免抢占控制权。
+重跑前先人工把手臂放下。
+
+### 5.1 冻结版关键 md5（2026-12-14 17:48）
+
+| 文件 | md5 |
+| --- | --- |
+| `run_forward_soft_r3z0608retest04b.py` | `6c70b0fe4b447204f0a435065b36ec5a` |
+| `press_contact_planner_wiggle7.py` | `ffd6e02a39fadefea1d8c6ac64f9ee6f` |
+| `approach_scene_avg_nodepth4_lock.py` | `6c13982461ac0870fce3e8e7378158ac` |
+| `build/base_adjust_soft4` | `75a717b05befa0165fd52168955d2ca2` |
+| `arm_residual3/build/target_press_quick_deep7_retest04` | `b12df2e8daa982d539a3ef3609c6d20d` |
+
+实跑验证：run `20261214_174341_680428` 用 5 步到近站（`scene_4 tx=.478 ty=-.075`），
+每一步下发指令与 retest04b 预测逐一吻合，随后成功规划并自动 PRESS。
+同机只读快照为 `BASELINE_20261214_1748`（25 文件全部 md5 校验通过）。
 
 ---
 

@@ -37,7 +37,9 @@ b38d44b8ee3b0b60020b2b3efa295897  ./GuideBot_goal_press_11/build/leg_speed_probe
 8abc3ac0d4bc2107ec71658be396e483  ./GuideBot_goal_press_11/goal_policy.hpp
 8041773f9c9aed609abec45e1d97fd88  ./GuideBot_goal_press_11/leg_speed_probe.cpp
 6cfe6f668e5ab0e661dd9060f40454ed  ./GuideBot_goal_press_11/press_contact_planner_wiggle6.py
+ffd6e02a39fadefea1d8c6ac64f9ee6f  ./GuideBot_goal_press_11/press_contact_planner_wiggle7.py
 1bf70b3a0e7d7c8fe8350b4646edef84  ./GuideBot_goal_press_11/run_forward_soft_r3z0608retest04.py
+6c70b0fe4b447204f0a435065b36ec5a  ./GuideBot_goal_press_11/run_forward_soft_r3z0608retest04b.py
 f40e059fb9eb562bd197dbfbc9f70dee  ./GuideBot_goal_press_11/run_residual3.py
 429647bacac69f12e1b85c4e36e18e8a  ./GuideBot_goal_press_11/stance.py
 fbfbe77f6c076b8de281b79a336002db  ./GuideBot_hand_tracking_05/web/hand.html
@@ -95,4 +97,4 @@ f9fd70c81b9ae16727d6a96806b86ee5  ./GuideBot_wall_target_press_01/gravity_model.
 87c3c3f35762657d6620803cfb984e1b  ./GuideBot_wall_target_press_01/press_planner.py
 2b630dcd27f484312d59bf6cbd23963d  ./GuideBot_wall_target_reach_01/planner.py
 03dcabf5886292c12c892314d26f1781  ./GuideBot_wall_target_reach_01/wall_guard.hpp
-b5a4327b41d6c312feb07bebbe852c2c  ./README.md
+202d9f8b30ea9e6e69fa2ad979778923  ./README.md
