@@ -12,6 +12,11 @@
 > `learned_approach_r3z0608retest0602.py`（共 58 个成功站位），并把偏斜转向阈值
 > 学习放宽到 15.5°。**运行 06/0602 时必须使用 `approach_scene_avg_nodepth4_lock04.py`**
 > （04b 用的是 `approach_scene_avg_nodepth4_lock.py`，两者都在包内）。
+> **retest0603** 是 0602 的候选改进版（新增文件，0602 完全未动）：放宽手臂接近路径
+> 离墙间隙 2.5cm→1.5cm（`hover_search_r3b.py` + `press_contact_planner_wiggle8.py`，
+> 与 C++ 运行时按压前 1.5cm 守卫一致；按压深度 -29.3mm / 四向反复扫按不变），并把
+> 近站微调步幅缩小到 1.2~2.5cm、锁定目标 x=.480，减少最后几厘米前进/后退来回抖；
+> 已离线回放验证但尚未实跑验证。运行 0603 同样使用 `lock04` 视觉。
 > 另一个仓库 `ELEPRESS` 里的 r3z02/r3z03 是不同版本，两边不要混用。
 > retest04 / retest04b 与 wiggle6 仅作历史参考保留。
 
@@ -31,16 +36,18 @@ ELEPRESS2/                          # = $HOME (或任意工作根)
 ├── GuideBot_goal_press_11/         # ★ 主流程
 │   ├── run_forward_soft_r3z0608retest06.py   # ★ 入口(06): 学习56成功站位/轨迹
 │   ├── run_forward_soft_r3z0608retest0602.py # ★ 入口(0602): 再学习19:55两次成功(58站位)
+│   ├── run_forward_soft_r3z0608retest0603.py # ★ 候选入口(0603): 近站细步+1.5cm间隙放宽(未实跑)
 │   ├── learned_approach_r3z0608retest06.py   # 06学习参考模块
 │   ├── learned_approach_r3z0608retest0602.py # 0602学习参考模块(含两次新成功轨迹)
 │   ├── run_forward_soft_r3z0608retest04b.py  # 历史参考(冻结版 04b 入口)
 │   ├── run_forward_soft_r3z0608retest04.py   # 历史参考 (旧入口, 勿用)
 │   ├── run_residual3.py            # 模块路径/工具 (被主流程 import)
 │   ├── approach_scene.py           # 墙面观测 (被 run_residual3 import)
-│   ├── approach_scene_avg_nodepth4_lock04.py # ★ 06/0602 现用视觉观测 (宽帧RANSAC法向)
+│   ├── approach_scene_avg_nodepth4_lock04.py # ★ 06/0602/0603 现用视觉观测 (宽帧RANSAC法向)
 │   ├── approach_scene_avg_nodepth4_lock.py   # 04b 视觉观测 (历史参考)
 │   ├── stance.py                   # 站位搜索
-│   ├── press_contact_planner_wiggle7.py      # ★ 按压规划 (1cm半径3轮四向扫, ≥10次深按)
+│   ├── press_contact_planner_wiggle7.py      # ★ 04b/06/0602 按压规划 (1cm半径3轮四向扫, ≥10次深按)
+│   ├── press_contact_planner_wiggle8.py      # ★ 0603 按压规划 (wiggle7 + 1.5cm hover间隙)
 │   ├── press_contact_planner_wiggle6.py      # 历史参考 (旧规划, 勿用)
 │   ├── base_adjust_soft4.cpp       # 底盘微调源码
 │   ├── base_policy.hpp / goal_policy.hpp
@@ -57,12 +64,13 @@ ELEPRESS2/                          # = $HOME (或任意工作根)
 │       └── leg_speed_probe          # 预编译 aarch64
 ├── GuideBot_arm_geometry_01/       # 运动学 / 可达 / 净空 / 读状态
 │   ├── kinematics.py / reach110_50_plan.py / reach_clearance.py
+│   ├── floor_reference.py / model_body_bounds.json   # 手臂规划/净空所需模型参数
 │   ├── tracking_bias.hpp
 │   ├── read_state_pose.cpp / read_state_pose_safe.cpp (+ build 脚本, 预编译)
 │   ├── build/read_state_pose, build/read_state_pose_safe
 │   └── official_mesh/right_wrist_roll_rubber_hand.STL
 ├── GuideBot_arm_preset_01/native/  # 手臂原生控制头文件 (7 个 .hpp)
-├── GuideBot_wall_target_press_01/  # 按压规划依赖: hover_search_r3 / gravity_model / press_planner
+├── GuideBot_wall_target_press_01/  # 按压规划依赖: hover_search_r3 / hover_search_r3b(0603) / gravity_model / press_planner
 ├── GuideBot_wall_target_reach_01/  # 规划依赖: planner.py / wall_guard.hpp
 ├── GuideBot_elevator_call_01/assets/kinematics/g1_23dof.urdf
 ├── GuideBot_vision_fast_20261213b/ # 视觉服务 (panel_web.py :8765 + stream_fast + 全部 .py)
@@ -135,7 +143,9 @@ cd GuideBot_vision_fast_20261213b
 
 ```bash
 cd GuideBot_goal_press_11
-# 最新版(推荐): 已学习 58 个成功站位/两次新成功轨迹
+# 候选改进版(0603): 近站细步(1.2~2.5cm)+接近路径离墙限1.5cm，减少最后来回微调（未实跑）
+OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest0603.py
+# 0602: 已学习 58 个成功站位/两次新成功轨迹
 OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest0602.py
 # 或 06: 学习 56 个成功站位
 OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest06.py
@@ -202,6 +212,34 @@ OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest06.py
 （`20261214_195518_764716` 4 步到站、`20261214_195753_613949` 3 步到站），
 成功原始站位为 (.4826,-.0935,.3897) 与 (.4928,-.0907,.3900)，
 已写入 `learned_approach_r3z0608retest0602.py`（58 个成功站位 + 两次完整轨迹）。
+
+### 5.3 retest0603 候选版（近站细步 + 1.5cm 间隙放宽）
+
+0602 实跑 `20261214_202152_555598` 中最后 12 步在 x .447~.568 间反复前进/后退：
+离线回放显示当前站位高度下手臂可规划窗口仅约 1cm 宽（x<.480 被 hover 路径
+离墙 2.5cm 守卫拒绝；x≥.492 在到达 -27mm 深按前 IK 不可达/跳变），而底盘把
+2.5~3cm 指令执行成 3~9cm 的带噪声步幅，于是反复跳过窗口。0603 改动（全部为新文件）：
+1. `hover_search_r3b.py`：接近路径最小手墙间隙 `.025 → .015`（与 C++
+   `deep7_retest04` 运行时按压前 1.5cm 守卫一致），`press_contact_planner_wiggle8.py`
+   仅改 import，按压深度 -29.3mm / 3 轮四向扫 / 守卫全部不变；离线回放中
+   x=.473/.477 等原本过近失败的场景现在可规划（最小路径间隙 .0185/.0225），
+   合成扫描可行窗口扩为 x≈.470~.486。
+2. `run_forward_soft_r3z0608retest0603.py`：`AIM_X` .485→.480（放宽窗口中心）；
+   过近后退钳位 1.2~2.5cm（原固定 3cm），过远/IK 前移钳位 1.2~2.0cm（原 ≥2.5cm
+   最多 15cm），tx≤.56 普通前进封顶 2cm，后退横移限幅，blocked/ALIGN 阈值
+   .02→.01 让 1.2cm 细步能真正执行；其余（锁 04 视觉、soft4 底盘、
+   deep7_retest04、自动 PRESS、偏斜/异常/恢复）与 0602 相同。
+
+| 文件 | md5 |
+| --- | --- |
+| `run_forward_soft_r3z0608retest0603.py` | `0ff93c9f946e1dd57e5331d0d97058af` |
+| `press_contact_planner_wiggle8.py` | `09623771bd6280cbf6f46a16a3a5c88a` |
+| `hover_search_r3b.py` | `2c26bd3378d7a998a8eda95c707fe3e4` |
+| `GuideBot_arm_geometry_01/model_body_bounds.json` | `7d30a3628ea8517f89329afad0ccc81a` |
+| `GuideBot_arm_geometry_01/floor_reference.py` | `62178ef6156b4821f05c63552af4a68f` |
+
+> 本表末尾两个文件是 06/0602/0603 的手臂规划必需依赖（`hover_search_r3` →
+> `reach_clearance` / `reach110_50_plan` 会读取），首版打包时遗漏，现已补齐。
 
 ---
 

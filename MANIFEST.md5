@@ -3,7 +3,9 @@ fd4e935d108177425ab396d2b1125d06  ./.local/state/guidebot/camera_body_calibratio
 46b59ef8690fcc321a07907a106a75ae  ./GuideBot_arm_geometry_01/build/read_state_pose_safe
 d038b430a531cd0815bfce4c2b268946  ./GuideBot_arm_geometry_01/build_read_state_pose.sh
 9395e01a5f7f1f97b033b3ce8eee0e76  ./GuideBot_arm_geometry_01/build_read_state_pose_safe.sh
+62178ef6156b4821f05c63552af4a68f  ./GuideBot_arm_geometry_01/floor_reference.py
 0d9bc1d76d43cbe94cfc195e2a6ec641  ./GuideBot_arm_geometry_01/kinematics.py
+7d30a3628ea8517f89329afad0ccc81a  ./GuideBot_arm_geometry_01/model_body_bounds.json
 30f2ec58db1604d034855ff8956d76b3  ./GuideBot_arm_geometry_01/official_mesh/right_wrist_roll_rubber_hand.STL
 413aa436608bad99cbc80c6fceb25fd8  ./GuideBot_arm_geometry_01/reach110_50_plan.py
 af6bac24a6f43fcdb889d5e0df59ca47  ./GuideBot_arm_geometry_01/reach_clearance.py
@@ -41,10 +43,12 @@ b3bee2f75339cf0af3c873a3a952dd5e  ./GuideBot_goal_press_11/learned_approach_r3z0
 8041773f9c9aed609abec45e1d97fd88  ./GuideBot_goal_press_11/leg_speed_probe.cpp
 6cfe6f668e5ab0e661dd9060f40454ed  ./GuideBot_goal_press_11/press_contact_planner_wiggle6.py
 ffd6e02a39fadefea1d8c6ac64f9ee6f  ./GuideBot_goal_press_11/press_contact_planner_wiggle7.py
+09623771bd6280cbf6f46a16a3a5c88a  ./GuideBot_goal_press_11/press_contact_planner_wiggle8.py
 1bf70b3a0e7d7c8fe8350b4646edef84  ./GuideBot_goal_press_11/run_forward_soft_r3z0608retest04.py
 6c70b0fe4b447204f0a435065b36ec5a  ./GuideBot_goal_press_11/run_forward_soft_r3z0608retest04b.py
 62e4570bd8a8842b96404d261bb01bf8  ./GuideBot_goal_press_11/run_forward_soft_r3z0608retest06.py
 bb7289441e4ebb9d6921c19729527d09  ./GuideBot_goal_press_11/run_forward_soft_r3z0608retest0602.py
+0ff93c9f946e1dd57e5331d0d97058af  ./GuideBot_goal_press_11/run_forward_soft_r3z0608retest0603.py
 f40e059fb9eb562bd197dbfbc9f70dee  ./GuideBot_goal_press_11/run_residual3.py
 429647bacac69f12e1b85c4e36e18e8a  ./GuideBot_goal_press_11/stance.py
 fbfbe77f6c076b8de281b79a336002db  ./GuideBot_hand_tracking_05/web/hand.html
@@ -99,7 +103,8 @@ b3189657fad410b6899d95f0c964e891  ./GuideBot_vision_fast_20261213b/wall_tracking
 f5136018f3f15e3a9b5e62e22b11a59a  ./GuideBot_vision_fast_20261213b/working_pose.py
 f9fd70c81b9ae16727d6a96806b86ee5  ./GuideBot_wall_target_press_01/gravity_model.py
 5843c9723162d4bf9f818ddaad1105f0  ./GuideBot_wall_target_press_01/hover_search_r3.py
+2c26bd3378d7a998a8eda95c707fe3e4  ./GuideBot_wall_target_press_01/hover_search_r3b.py
 87c3c3f35762657d6620803cfb984e1b  ./GuideBot_wall_target_press_01/press_planner.py
 2b630dcd27f484312d59bf6cbd23963d  ./GuideBot_wall_target_reach_01/planner.py
 03dcabf5886292c12c892314d26f1781  ./GuideBot_wall_target_reach_01/wall_guard.hpp
-9d88e3bbf587622b37bfceda379f4408  ./README.md
+e121dbe92375316e7736439cce8d4363  ./README.md
