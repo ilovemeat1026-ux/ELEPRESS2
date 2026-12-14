@@ -1,0 +1,32 @@
+{
+  "stream_frames": 666,
+  "stream_fps": 33.27061299911471,
+  "elapsed_s": 20.0176654400002,
+  "samples": 80,
+  "errors": [],
+  "fps": {
+    "min": 33.1,
+    "median": 33.2,
+    "max": 33.3
+  },
+  "wall_fps": {
+    "min": 32.8,
+    "median": 33.2,
+    "max": 33.6
+  },
+  "hand_fps": {
+    "min": 0,
+    "median": 0.0,
+    "max": 0
+  },
+  "age_s": {
+    "min": 0.0,
+    "median": 0.015,
+    "max": 0.04
+  },
+  "alignment_ms": {
+    "min": 10.5491,
+    "median": 10.735050000000001,
+    "max": 12.8931
+  }
+}
