@@ -1,4 +1,4 @@
-# ELEPRESS2 — G1 电梯按钮自主按压 (retest0605 / 0604 / 0603 / 学习成功轨迹版)
+# ELEPRESS2 — G1 电梯按钮自主按压 (retest0605 / 0609 / 视觉 v3 / 0604 / 0603 / 学习成功轨迹版)
 
 宇树 G1 EDU+ 人形机器人**自主按电梯按钮**的完整可运行包。本仓库包含
 `run_forward_soft_r3z0608retest06.py` 与 `run_forward_soft_r3z0608retest0602.py`
@@ -32,6 +32,18 @@
 > 每帧全帧成对圆检测并做多帧一致确认（稳定圆形），对比度门限 36 拒绝机器人头蓝环反光；
 > 当前帧稳定成对按键不再被旧参考位置/外观门限拒绝，行走靠近时的位移与缩放可连续识别。
 > 启动方式见第 4 节（端口仍 8765，`lock04` 透明兼容）。
+> **视觉 v3（当前推荐；全新文件，旧版与 v2 完全未动）**：新增
+> `round_button_target_v3.py`、`wall_tracking_v3.py`、`wall_target_v3.py`、
+> `panel_web_v3.py`、`start_v3.py`：先在全分辨率定位竖直黑色按键长条（排除边缘截断/
+> 非暗色长条），再只在长条 ROI 内用轮廓+Hough 找银色圆按钮（远处小按钮也能同时检出
+> 上下两个）；HSV 蓝色高饱和亮区占比过滤蓝光反射；上下按钮互最近配对确定
+> upper/lower，锁定角色后不允许切到另一个按钮，跳变超过约 1.8 倍半径直接拒绝，
+> 配对丢失时继续单按钮锁定；转弯/移动后重新捕获需连续两帧几何一致才重新锁定。
+> 对旧参考的位置/面积/外观硬门限在长条锁定候选中不再生效，因此走进电梯/转向后
+> 仍能稳定识别；启动方式见第 4 节。
+> **retest0609（全新文件，0605 完全未动）**：只把 0605 中“无历史且持续识别不到按钮”
+> 的恢复分支从盲退改为盲进（每次 5cm，最多 60cm，到达上限即停车不再后退），其余
+> 接近/按压/视觉/底盘/守卫逻辑与 0605 完全一致，配合视觉 v3 使用。
 > 另一个仓库 `ELEPRESS` 里的 r3z02/r3z03 是不同版本，两边不要混用。
 > retest04 / retest04b 与 wiggle6 仅作历史参考保留。
 
@@ -54,6 +66,7 @@ ELEPRESS2/                          # = $HOME (或任意工作根)
 │   ├── run_forward_soft_r3z0608retest0603.py # ★ 候选入口(0603): 近站细步+1.5cm间隙放宽(未实跑)
 │   ├── run_forward_soft_r3z0608retest0604.py # ★ 候选入口(0604): 在0603上按压+2mm/肩俯仰-1.85(深按)
 │   ├── run_forward_soft_r3z0608retest0605.py # ★ 候选入口(0605): 0604 + 按压前守卫1.0cm + 对准右/下0.3cm
+│   ├── run_forward_soft_r3z0609.py           # ★ 推荐入口(0609): 0605 + 找不到按钮时盲进60cm不后退
 │   ├── learned_approach_r3z0608retest06.py   # 06学习参考模块
 │   ├── learned_approach_r3z0608retest0602.py # 0602学习参考模块(含两次新成功轨迹)
 │   ├── run_forward_soft_r3z0608retest04b.py  # 历史参考(冻结版 04b 入口)
@@ -175,12 +188,38 @@ sleep 1
   `wall_tracking_v2.py`（成对按键跳过旧参考位置/外观硬门限，保留尺寸/深度归一化）、
   `wall_target_v2.py`（v2 路由）、`panel_web_v2.py`（模块别名入口）、`start_v2.py`（启动器）。
 
+视觉 v3（当前推荐；黑色长条引导 + 全分辨率圆检测 + 抗蓝光 + 防跳变锁定）：
+
+```bash
+cd GuideBot_vision_fast_20261213b
+pkill -f '[p]anel_web'                # 停掉旧版/v2/v3 任一视觉服务
+sleep 1
+/usr/bin/python3 start_v3.py          # 后台拉起 panel_web_v3.py，监听 :8765（preview_v3.log）
+ps -eo pid,args | grep '[p]anel_web'  # 应看到 panel_web_v3.py
+```
+
+- v3 新增（均在 `GuideBot_vision_fast_20261213b/`）：
+  - `round_button_target_v3.py`：黑色长条检测 → 长条 ROI 内银色圆按钮检测（轮廓+Hough，
+    全分辨率）→ 对比度/暗环/边缘/蓝光占比过滤 → 上下互最近配对 → 角色锁定、
+    跳变拒绝（约 1.8 倍半径）、配对丢失时单按钮续航、连续两帧一致才重新捕获。
+  - `wall_tracking_v3.py`：带 `strip_box` 的锁定候选跳过旧参考位置/面积/外观硬门限，
+    保留卡尔曼平滑与视觉稳定度窗口。
+  - `wall_target_v3.py`：v3 路由（全分辨率检测，不再半分辨率缩放），其余保存参考/
+    诊断接口兼容旧网页。
+  - `panel_web_v3.py`：模块别名入口（复用旧 `panel_web` 网页/HTTP 接口）。
+  - `start_v3.py`：启动器（检测到已有 `panel_web*.py` 时拒绝重复启动）。
+- 网页/端口不变：`http://<机器人IP>:8765/`、`/wall`；已保存的参考 JSON 可直接继续用，
+  重新人工选取保存也自动走 v3（建议选上行按钮保存）。
+- 切换回旧版/v2 时先 `pkill -f '[p]anel_web'`，再分别 `start.py` / `start_v2.py`。
+
 ---
 
 ## 5. 运行按压流程
 
 ```bash
 cd GuideBot_goal_press_11
+# 推荐(0609): 0605 + 识别不到按钮时先盲进最多60cm、不后退（配合视觉 v3）
+OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0609.py
 # 候选改进版(0605): 0604 + 按压前守卫1.0cm + 对准右移/下移0.3cm
 OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest0605.py
 # 0604: 在0603基础上按压再深2mm+肩俯仰规划范围-1.85rad（深按）
@@ -339,6 +378,47 @@ retest0603 实跑 `20261214_210916_917096` 对准准确且完整执行 391 路�
 | `arm_residual3/target_press_quick_deep9_retest05.cpp` | `3614407fff3342d05913aaa1c938354b` |
 | `arm_residual3/build_quick_deep9_retest05.sh` | `42c9b3d3748d530d3b5be5e7f1500eab` |
 | `arm_residual3/build/target_press_quick_deep9_retest05` | `8e24e920ffe1f485389ccf11aa24b1b0` |
+
+### 5.6 视觉 v3 + retest0609（黑色长条引导 / 抗蓝光 / 防跳变 + 找不到先盲进）
+
+视觉 v3（全部为新文件，旧视觉与 v2 完全未动）：
+1. `round_button_target_v3.py`：
+   - 全分辨率定位竖直黑色长条：逐列暗像素占比找暗列、要求竖直连续高度
+     ≥`max(60, .45*h)` 且 ≥`2.5*宽`、比两侧墙面中位灰度暗 ≥12，排除贴画面边缘
+     （x≤2 / x≥w-3）和过宽/过窄长条。
+   - 只在长条 ROI 内找银色圆按钮：CLAHE + Canny 轮廓圆度/椭圆率过滤 + Hough
+     （半径范围 .10~.48 倍条宽），远处小按钮也能同时检出上下两个。
+   - 质量门控：按钮中心-外环对比度 ≥36、外环不亮于自适应阈值+10、48 点圆形边缘
+     支持 ≥.55、HSV 蓝光高饱和亮区占比（按钮内/外环）≤.20、圆心在长条内部。
+   - 上下按钮互最近配对（半径比 .6~1.66、水平差 < .55 倍直径、垂直间距
+     1.05~4.8 倍直径），确定 `pair_position=upper/lower`；随后按参考角色锁定。
+   - 防跳变：已锁定时仅在上次长条附近搜索，预测位置门限
+     `max(24, 1.8*半径)` 且半径比 .5~2.0；超限记 `jump_rejected` 并拒绝换键；
+     上下配对断裂时仍可单按钮续锁（`strip_single_lock`，门限 `max(12, 1.5*半径)`）。
+   - 转弯/大幅移动导致旧长条超出近邻门时，回退全局搜索；重新锁定需连续两帧
+     几何一致（`strip_pair_stable`），避免单帧反光误锁。
+2. `wall_tracking_v3.py`：带 `on_black_strip/strip_box` 的锁定候选直接通过旧参考
+   位置/面积/外观硬门限（身份由长条+角色锁定保证），其余方形目标与稳定度窗口、
+   卡尔曼滤波保持不变；画面叠加 `WALL V03`。
+3. `wall_target_v3.py`：`round_button` 路径改为全分辨率直接调用 v3 tracker
+   （不再半分辨率缩放），`search_roi` 返回长条框；保存参考/诊断 API 与旧网页兼容。
+4. `panel_web_v3.py` + `start_v3.py`：模块别名入口与启动器，端口 8765/数据目录不变。
+
+retest0609（新文件，0605 完全未动；仅一处分支差异）：
+- 在“无可用历史/历史过期且连续 ≥4 次看不到按钮”时，由盲退 `-5cm` 改为
+  **盲进 `+5cm`**，每次重新测量；累计盲进上限 `BLIND_FORWARD_MAX_M=0.60m`，
+  到达上限仍未识别则 `[STOP]` 停车交人工，不再后退。
+- 其余近站 `[HOLD]`、`blind/close` 后退找回、SEEK、接近、按压（wiggle9+deep9
+  触面限位 -33mm+自动 PRESS）、底盘 soft4、守卫与 0605 逐字节一致。
+
+| 文件 | md5 |
+| --- | --- |
+| `GuideBot_vision_fast_20261213b/round_button_target_v3.py` | `b38bbe4c3bf2207bd7167d7fe383a3dc` |
+| `GuideBot_vision_fast_20261213b/wall_tracking_v3.py` | `1c1c7e7711af38eec230e6df0e9aa7e0` |
+| `GuideBot_vision_fast_20261213b/wall_target_v3.py` | `767f8e181dd3a06c6dd03c2e3562d5ec` |
+| `GuideBot_vision_fast_20261213b/panel_web_v3.py` | `4cdfecbd6f3c4ec45766d9c62ebe1fb6` |
+| `GuideBot_vision_fast_20261213b/start_v3.py` | `12ed3b729c59c03dbc7af145a1a3e1cc` |
+| `run_forward_soft_r3z0609.py` | `77c9c1fea62944f18fef78db386063cd` |
 
 ---
 
