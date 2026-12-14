@@ -1,4 +1,4 @@
-# ELEPRESS2 — G1 电梯按钮自主按压 (retest0605 / 0609 / 视觉 v4 / v3 / 0604 / 0603 / 学习成功轨迹版)
+# ELEPRESS2 — G1 电梯按钮自主按压 (retest0605 / 0609 / 视觉 v7 / v4 / v3 / 0604 / 0603 / 学习成功轨迹版)
 
 宇树 G1 EDU+ 人形机器人**自主按电梯按钮**的完整可运行包。本仓库包含
 `run_forward_soft_r3z0608retest06.py` 与 `run_forward_soft_r3z0608retest0602.py`
@@ -51,6 +51,22 @@
 > 防止弱误检抢走另一颗按钮；复用长条框需通过暗度验证，丢失时允许 ≤0.25s 预测保持
 > 不漂移。离线 12 种退化（眩光/低对比/模糊/伽马/噪声/JPEG/光斑）测试 216/216 命中、
 > 空房间 0 误检；启动方式见第 4 节。
+> **视觉 v5（已由 v6/v7 取代；全新文件，v4 及旧版完全未动）**：新增
+> `round_button_target_v5.py`、`wall_tracking_v5.py`、`wall_target_v5.py`、
+> `panel_web_v5.py`、`start_v5.py`：锁定后走局部 ROI 快路径（~7ms/帧，连续帧锁定不丢按钮），
+> 预测/跳变门限随速度放大、漏检预测保持 ≤0.45s。
+> **视觉 v6（已由 v7 取代；全新文件，v5/v4/旧版完全未动）**：新增
+> `round_button_target_v6.py`、`wall_tracking_v6.py`、`wall_target_v6.py`、
+> `panel_web_v6.py`、`start_v6.py`：v4 先验定点 + v3 黑色长条跟踪 + 上下行跳变拒绝
+> （角色变化/垂直门/水平门/半径比，连续10次拒绝才重新武装）。
+> **视觉 v7（当前推荐；全新文件，v6/v5/v4/v3/v2/旧版完全未动）**：新增
+> `round_button_target_v7.py`、`wall_tracking_v7.py`、`wall_target_v7.py`、
+> `panel_web_v7.py`、`start_v7.py`：**v4 作为导航结束的先验**（稳健定点上下行按钮一次），
+> 之后改用 **v2 的银色圆+光流跟踪**（每帧绝对圆测量，不累积条带偏移漂移；约 15-19ms/帧）；
+> v7 层跳变拒绝：角色变化直接拒、垂直门 max(8,1.0×半径)px（上下键相距约 4 半径）、
+> 水平门 max(28,1.6×半径)+速度项、半径比 0.5~2.0、未配对单点再获取垂直跳拒绝；
+> 漏检时预测保持 ≤0.45s，连续 10 次拒绝才重新武装。离线 70 帧测试（正常/快速/噪声/
+> 上方遮挡陷阱）：0 次上下行跳变，跟踪误差 mean≈0.09px；启动方式见第 4 节。
 > **retest0609（全新文件，0605 完全未动）**：只把 0605 中“无历史且持续识别不到按钮”
 > 的恢复分支从盲退改为盲进（每次 5cm，最多 60cm，到达上限即停车不再后退），其余
 > 接近/按压/视觉/底盘/守卫逻辑与 0605 完全一致，配合视觉 v3 使用。
@@ -240,6 +256,28 @@ ps -eo pid,args | grep '[p]anel_web'  # 应看到 panel_web_v4.py
   - `wall_target_v4.py`：v4 路由；`panel_web_v4.py`/`start_v4.py`：入口与启动器。
 - 网页/端口/API/`version` 字段不变，0609/0605 驱动透明兼容；离线 12 种退化
   216/216、空房间 0 误检。切换回 v3 先 `pkill -f '[p]anel_web'` 再 `start_v3.py`。
+
+视觉 v7（当前推荐；v4 先验定点 + v2 圆检测/光流跟踪 + 上下行跳变拒绝）：
+
+```bash
+cd GuideBot_vision_fast_20261213b
+pkill -f '[p]anel_web'                # 停掉旧版/v2~v7 任一视觉服务
+sleep 1
+/usr/bin/python3 start_v7.py          # 后台拉起 panel_web_v7.py，监听 :8765（preview_v7.log）
+ps -eo pid,args | grep '[p]anel_web'  # 应看到 panel_web_v7.py
+```
+
+- v7 新增（均在 `GuideBot_vision_fast_20261213b/`）：
+  - `round_button_target_v7.py`：v4 先验采集（`v4_prior_*`）成功后用 v2 跟踪器逐帧
+    跟踪（`v2_full_pair_stable` / `v2_local_circle_flow`，绝对测量不漂移）；
+    跳变拒绝：role_changed / 垂直门 max(8,1.0r) / 水平门 max(28,1.6r)+1.5|vx|min(age,.15) /
+    半径比 0.5-2.0 / 未配对单点再获取垂直跳；连续 10 次拒绝重新武装；
+    漏检时 `v7_temporal_hold` 预测保持 ≤0.45s。
+  - `wall_tracking_v7.py`：`vision_variant=wall_vision_v4prior_v2track_v7`，
+    `role_locked` 候选跳过旧参考位置/面积/外观硬门限。
+  - `wall_target_v7.py`：v7 路由；`panel_web_v7.py`/`start_v7.py`：入口与启动器。
+- 历史版本 v5（局部 ROI 快路径 ~7ms/帧）与 v6（v4 先验 + v3 跟踪）文件也保留在
+  目录中，分别用 `start_v5.py` / `start_v6.py` 启动；现推荐 v7。
 
 ---
 
