@@ -1,12 +1,19 @@
-# ELEPRESS2 — G1 电梯按钮自主按压 (r3z0608retest04b, 冻结版)
+# ELEPRESS2 — G1 电梯按钮自主按压 (retest06 / retest0602 学习成功轨迹版)
 
-宇树 G1 EDU+ 人形机器人**自主按电梯按钮**的完整可运行包。本仓库是
-`run_forward_soft_r3z0608retest04b.py` 这条“视觉对中 → 底盘微调 → 伸臂按压”流程
-所依赖的全部代码、C++ 源/头文件、预编译 aarch64 二进制、URDF/网格、视觉服务与配置。
+宇树 G1 EDU+ 人形机器人**自主按电梯按钮**的完整可运行包。本仓库包含
+`run_forward_soft_r3z0608retest06.py` 与 `run_forward_soft_r3z0608retest0602.py`
+这两个“学习历史成功站位/接近轨迹”版本所依赖的全部代码、C++ 源/头文件、
+预编译 aarch64 二进制、URDF/网格、视觉服务与配置（同时保留上一版 retest04b
+及其依赖作历史参考）。
 
-> **版本说明**：本包对应 2026-12-14 17:48 冻结的 retest04b（依据同机快照
-> `BASELINE_20261214_1748`）。**此仓库只放这一版**；另一个仓库 `ELEPRESS`
-> 里的 r3z02/r3z03 是不同版本，两边不要混用。retest04 与 wiggle6 仅作历史参考保留。
+> **版本说明**：retest06 基于 04b05（04b04 + lock04 视觉 + 放宽偏斜转向阈值），
+> 并把 56 个历史成功站位/51 条成功接近序列写入 `learned_approach_r3z0608retest06.py`；
+> retest0602 再把 2026-12-14 19:55 两次成功实跑的站位/轨迹加入新文件
+> `learned_approach_r3z0608retest0602.py`（共 58 个成功站位），并把偏斜转向阈值
+> 学习放宽到 15.5°。**运行 06/0602 时必须使用 `approach_scene_avg_nodepth4_lock04.py`**
+> （04b 用的是 `approach_scene_avg_nodepth4_lock.py`，两者都在包内）。
+> 另一个仓库 `ELEPRESS` 里的 r3z02/r3z03 是不同版本，两边不要混用。
+> retest04 / retest04b 与 wiggle6 仅作历史参考保留。
 
 > ⚠️ **安全**：本包所有运动均为**人工启动**。运行脚本在终端等待人工输入 `RUN` 才会
 > 让底盘/手臂运动；不存在自动上电即动。实跑前必须先确认机器人站位、周围无人，
@@ -21,12 +28,17 @@
 
 ```
 ELEPRESS2/                          # = $HOME (或任意工作根)
-├── GuideBot_goal_press_11/         # ★ 主流程：run_forward_soft_r3z0608retest04b.py
-│   ├── run_forward_soft_r3z0608retest04b.py  # ★ 现役入口
+├── GuideBot_goal_press_11/         # ★ 主流程
+│   ├── run_forward_soft_r3z0608retest06.py   # ★ 入口(06): 学习56成功站位/轨迹
+│   ├── run_forward_soft_r3z0608retest0602.py # ★ 入口(0602): 再学习19:55两次成功(58站位)
+│   ├── learned_approach_r3z0608retest06.py   # 06学习参考模块
+│   ├── learned_approach_r3z0608retest0602.py # 0602学习参考模块(含两次新成功轨迹)
+│   ├── run_forward_soft_r3z0608retest04b.py  # 历史参考(冻结版 04b 入口)
 │   ├── run_forward_soft_r3z0608retest04.py   # 历史参考 (旧入口, 勿用)
 │   ├── run_residual3.py            # 模块路径/工具 (被主流程 import)
 │   ├── approach_scene.py           # 墙面观测 (被 run_residual3 import)
-│   ├── approach_scene_avg_nodepth4_lock.py   # 现用视觉观测 (高度锁定, 不跳按钮)
+│   ├── approach_scene_avg_nodepth4_lock04.py # ★ 06/0602 现用视觉观测 (宽帧RANSAC法向)
+│   ├── approach_scene_avg_nodepth4_lock.py   # 04b 视觉观测 (历史参考)
 │   ├── stance.py                   # 站位搜索
 │   ├── press_contact_planner_wiggle7.py      # ★ 按压规划 (1cm半径3轮四向扫, ≥10次深按)
 │   ├── press_contact_planner_wiggle6.py      # 历史参考 (旧规划, 勿用)
@@ -123,17 +135,28 @@ cd GuideBot_vision_fast_20261213b
 
 ```bash
 cd GuideBot_goal_press_11
-OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest04b.py
+# 最新版(推荐): 已学习 58 个成功站位/两次新成功轨迹
+OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest0602.py
+# 或 06: 学习 56 个成功站位
+OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest06.py
+# 历史参考: 04b 冻结版
+# OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest04b.py
 ```
 
 流程（终端会打印状态，**在提示处由人工输入 `RUN` 放行**）：
 
 1. 视觉观测确定目标按钮与墙面法向（`[WAIT_VISION]`/`[WAIT_SCENE]` 阶段保持停车）。
+   retest06/0602 使用 `approach_scene_avg_nodepth4_lock04.py`（全帧深度 RANSAC
+   墙面法向 + 近距高度锁定），启动会打印 `[LEARN]` 学习参考摘要。
 2. 底盘用 `build/base_adjust_soft4` 小步对中逼近（速度仅 `.25/.30` m/s，带漂移/急停守卫）。
    retest04b 的接近策略：横向站点 `ty=-6.5cm`（配合手臂 `AIM_LEFT_M=+4cm`，目标 y≈-0.025
    可达），站位带 `tx 0.466~0.486m`；只在近站、有真实法向的可行区才调用手臂规划，
    同一站位失败结果不重复计算；失败原因定向调站位（贴墙→后退，IK/不可达→前移）；
    近站后异常跳变的粗测帧用 `[SANITY]` 丢弃；可重试的预检错误不再直接退出。
+   retest06/0602 的接近策略按学习日志调整：目标站位 **x=48.5cm**、停站带
+   **x 47.1~50.3cm / ty -13.0~-1.5cm**、规划带 x 44.0~51.2cm / y -13.5~+2.5cm；
+   远段(≥0.85m)先 planned 走到 **x≈55cm** 再小步进站；06 在偏斜 >13.8° 时小角度
+   摆正，0602 按两次成功实跑放宽到 **>15.5°**（投影视野守卫保留，看不清按钮 >17.2°）。
 3. 到位后举手右臂，用 `arm_residual3/build/target_press_quick_deep7_retest04` 执行
    `press_contact_planner_wiggle7` 的规划：最深按压 **-0.0293 m**；在接触面上以
    **1cm 半径做 3 轮上/下/左/右扫按**，每个方向回最深中心再按一次（共 ≥10 次），
@@ -161,6 +184,24 @@ OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest04b.py
 实跑验证：run `20261214_174341_680428` 用 5 步到近站（`scene_4 tx=.478 ty=-.075`），
 每一步下发指令与 retest04b 预测逐一吻合，随后成功规划并自动 PRESS。
 同机只读快照为 `BASELINE_20261214_1748`（25 文件全部 md5 校验通过）。
+
+### 5.2 retest06 / retest0602 关键 md5（2026-12-14 20:07）
+
+| 文件 | md5 |
+| --- | --- |
+| `run_forward_soft_r3z0608retest06.py` | `62e4570bd8a8842b96404d261bb01bf8` |
+| `learned_approach_r3z0608retest06.py` | `e31d3c78fd7671cbc67265d12f23f453` |
+| `run_forward_soft_r3z0608retest0602.py` | `bb7289441e4ebb9d6921c19729527d09` |
+| `learned_approach_r3z0608retest0602.py` | `b3bee2f75339cf0af3c873a3a952dd5e` |
+| `approach_scene_avg_nodepth4_lock04.py` | `1c8d09973f1fdc86b3d9a35c1db15904` |
+| `press_contact_planner_wiggle7.py` | `ffd6e02a39fadefea1d8c6ac64f9ee6f` |
+| `build/base_adjust_soft4` | `75a717b05befa0165fd52168955d2ca2` |
+| `arm_residual3/build/target_press_quick_deep7_retest04` | `b12df2e8daa982d539a3ef3609c6d20d` |
+
+实跑记录：retest06 于 2026-12-14 19:55 成功两次
+（`20261214_195518_764716` 4 步到站、`20261214_195753_613949` 3 步到站），
+成功原始站位为 (.4826,-.0935,.3897) 与 (.4928,-.0907,.3900)，
+已写入 `learned_approach_r3z0608retest0602.py`（58 个成功站位 + 两次完整轨迹）。
 
 ---
 
