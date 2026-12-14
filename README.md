@@ -1,4 +1,4 @@
-# ELEPRESS2 — G1 电梯按钮自主按压 (retest0605 / 0609 / 视觉 v3 / 0604 / 0603 / 学习成功轨迹版)
+# ELEPRESS2 — G1 电梯按钮自主按压 (retest0605 / 0609 / 视觉 v4 / v3 / 0604 / 0603 / 学习成功轨迹版)
 
 宇树 G1 EDU+ 人形机器人**自主按电梯按钮**的完整可运行包。本仓库包含
 `run_forward_soft_r3z0608retest06.py` 与 `run_forward_soft_r3z0608retest0602.py`
@@ -41,6 +41,16 @@
 > 配对丢失时继续单按钮锁定；转弯/移动后重新捕获需连续两帧几何一致才重新锁定。
 > 对旧参考的位置/面积/外观硬门限在长条锁定候选中不再生效，因此走进电梯/转向后
 > 仍能稳定识别；启动方式见第 4 节。
+> **视觉 v4（当前推荐；全新文件，v3/v2/旧版完全未动）**：新增
+> `round_button_target_v4.py`、`wall_tracking_v4.py`、`wall_target_v4.py`、
+> `panel_web_v4.py`、`start_v4.py`：专门抗强反光/眩光/低对比度/模糊/噪声/压缩。
+> 仍先定位黑色长条（新增相对暗度回退与容缝，反光把长条切段也能连起来），但只允许
+> 在长条框内找圆（候选+外环全部必须在条内）；多方法集成投票（CLAHE 对比度增强、
+> 阈值/二值化、顶帽、Otsu、Canny 轮廓、Hough），至少 2 类方法或 3 票一致才通过；
+> 严格对比度/边缘/径向支持门控 + 鲜艳 LED 蓝掩膜过滤头环反光；配对投票置信度过滤
+> 防止弱误检抢走另一颗按钮；复用长条框需通过暗度验证，丢失时允许 ≤0.25s 预测保持
+> 不漂移。离线 12 种退化（眩光/低对比/模糊/伽马/噪声/JPEG/光斑）测试 216/216 命中、
+> 空房间 0 误检；启动方式见第 4 节。
 > **retest0609（全新文件，0605 完全未动）**：只把 0605 中“无历史且持续识别不到按钮”
 > 的恢复分支从盲退改为盲进（每次 5cm，最多 60cm，到达上限即停车不再后退），其余
 > 接近/按压/视觉/底盘/守卫逻辑与 0605 完全一致，配合视觉 v3 使用。
@@ -211,6 +221,25 @@ ps -eo pid,args | grep '[p]anel_web'  # 应看到 panel_web_v3.py
 - 网页/端口不变：`http://<机器人IP>:8765/`、`/wall`；已保存的参考 JSON 可直接继续用，
   重新人工选取保存也自动走 v3（建议选上行按钮保存）。
 - 切换回旧版/v2 时先 `pkill -f '[p]anel_web'`，再分别 `start.py` / `start_v2.py`。
+
+视觉 v4（当前推荐；抗强反光/低对比度/模糊的黑色长条圆按钮集成检测）：
+
+```bash
+cd GuideBot_vision_fast_20261213b
+pkill -f '[p]anel_web'                # 停掉旧版/v2/v3/v4 任一视觉服务
+sleep 1
+/usr/bin/python3 start_v4.py          # 后台拉起 panel_web_v4.py，监听 :8765（preview_v4.log）
+ps -eo pid,args | grep '[p]anel_web'  # 应看到 panel_web_v4.py
+```
+
+- v4 新增（均在 `GuideBot_vision_fast_20261213b/`）：
+  - `round_button_target_v4.py`：黑色长条绝对+相对暗度双路径定位（容缝合并）、
+    长条内 CLAHE/阈值/顶帽/Otsu 多方法圆检测 + 多投票融合、严格对比度与边缘支持门控、
+    鲜艳蓝 LED 掩膜、长条框内限定的复用验证、上下配对投票置信度过滤。
+  - `wall_tracking_v4.py`：同 v3 关联/卡尔曼/稳定度，`vision_variant=wall_vision_black_strip_v4`。
+  - `wall_target_v4.py`：v4 路由；`panel_web_v4.py`/`start_v4.py`：入口与启动器。
+- 网页/端口/API/`version` 字段不变，0609/0605 驱动透明兼容；离线 12 种退化
+  216/216、空房间 0 误检。切换回 v3 先 `pkill -f '[p]anel_web'` 再 `start_v3.py`。
 
 ---
 
@@ -419,6 +448,37 @@ retest0609（新文件，0605 完全未动；仅一处分支差异）：
 | `GuideBot_vision_fast_20261213b/panel_web_v3.py` | `4cdfecbd6f3c4ec45766d9c62ebe1fb6` |
 | `GuideBot_vision_fast_20261213b/start_v3.py` | `12ed3b729c59c03dbc7af145a1a3e1cc` |
 | `run_forward_soft_r3z0609.py` | `77c9c1fea62944f18fef78db386063cd` |
+
+### 5.7 视觉 v4（抗强反光集成检测；全部为新文件，v3 及更早完全未动）
+
+1. `round_button_target_v4.py`：
+   - 黑色长条：绝对阈值多档 + 逐列占比找暗列（宽度 8~190、排除贴边/无边缘），
+     竖直连续允许反光切断的缝隙（`max(24, .16*h)`）；相对路径用列中值对形态学闭运算
+     比较找较暗长条，与绝对路径按重叠合并优先更高者。
+   - 只在长条框内找银色圆按钮（候选圆及外环采样点全部必须在条内 ±1.5px）：
+     CLAHE2 增强图 + 原图的 Canny 轮廓/闭运算、Hough、灰度多档阈值/ Otsu、
+     顶帽、CLAHE 阈值多方法原始检测；按位置+半径比聚类并多票投票，至少 2 类方法
+     或 ≥3 票且强对比度/支持度才成立。
+   - 质量门：按钮-外环原图对比度与 CLAHE 对比度双门、外环不亮于自适应上限、
+     多尺度圆边缘支持与径向梯度支持、鲜艳蓝 LED 掩膜占比 ≤0.22。
+   - 上下配对增加投票置信度过滤（弱误检不能抢走配对对象）；角色锁定/跳变拒绝/
+     单按钮续航/连续两帧再捕获与 v3 一致。
+   - 复用上帧长条框先验证仍足够暗（反光/场景变化不沿用旧框）；丢失时 ≤0.25s
+     仅当预测圆心仍在长条内才做短期预测保持（`strip_temporal_hold`，
+     `measurement_valid=False`）。
+   - 离线基准 `/tmp/bench_v4.py`（12 种退化 × 9 帧 18 按钮 + 空房间帧）：
+     全部 216/216 命中，空房间全 0 误检。
+2. `wall_tracking_v4.py`、`wall_target_v4.py`、`panel_web_v4.py`、`start_v4.py`：
+   同 v3 结构的路由/入口/启动器，`vision_variant='wall_vision_black_strip_v4'`、
+   `version='wall_vision_continuous_01'` 不变，驱动兼容。
+
+| 文件 | md5 |
+| --- | --- |
+| `GuideBot_vision_fast_20261213b/round_button_target_v4.py` | `efca0f2182cded633cee4bc033bed6c6` |
+| `GuideBot_vision_fast_20261213b/wall_tracking_v4.py` | `3f68ce5ce446712d92e8bf3ed7dbe697` |
+| `GuideBot_vision_fast_20261213b/wall_target_v4.py` | `8bc989c2f1272183e0fa79b1f268c359` |
+| `GuideBot_vision_fast_20261213b/panel_web_v4.py` | `59d92ca1f01e26d9d14377d5b48fc65c` |
+| `GuideBot_vision_fast_20261213b/start_v4.py` | `9207a44b0b7c19efbec570a7814c06a3` |
 
 ---
 
