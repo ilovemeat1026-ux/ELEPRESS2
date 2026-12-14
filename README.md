@@ -27,6 +27,11 @@
 > 并把手臂对准目标右移 0.3cm（`AIM_LEFT_M .040→.037`）、下移 0.3cm
 > （`RAISE_Z_M .005→.002`）；3 轮上下左右扫按（含向下用力扫）沿用 wiggle9 不变。
 > 运行 0605 同样使用 `lock04` 视觉。
+> **视觉 v2（全新文件，旧视觉代码完全未动）**：新增 `round_button_target_v2.py`、
+> `wall_tracking_v2.py`、`wall_target_v2.py`、`panel_web_v2.py`、`start_v2.py`：
+> 每帧全帧成对圆检测并做多帧一致确认（稳定圆形），对比度门限 36 拒绝机器人头蓝环反光；
+> 当前帧稳定成对按键不再被旧参考位置/外观门限拒绝，行走靠近时的位移与缩放可连续识别。
+> 启动方式见第 4 节（端口仍 8765，`lock04` 透明兼容）。
 > 另一个仓库 `ELEPRESS` 里的 r3z02/r3z03 是不同版本，两边不要混用。
 > retest04 / retest04b 与 wiggle6 仅作历史参考保留。
 
@@ -155,6 +160,20 @@ cd GuideBot_vision_fast_20261213b
 - 网页：`http://<机器人IP>:8765/`（含 `/wall` 墙面视图、`/hand` 手部标定）。
 - `start.py` 会先检测已有 `panel_web.py`，**不会起第二个实例**；只读、不动机器人。
 - 需要相机（RealSense D435i）已枚举、`stream_fast` 可打开设备。
+
+视觉 v2（推荐；旧 `panel_web.py` 与旧视觉模块保留未改）：
+
+```bash
+cd GuideBot_vision_fast_20261213b
+pkill -f '[p]anel_web\.py'
+pkill -f '[p]anel_web_v2\.py'
+sleep 1
+/usr/bin/python3 start_v2.py          # 后台拉起 panel_web_v2.py，监听 :8765（preview_v2.log）
+```
+
+- v2 新增：`round_button_target_v2.py`（全帧成对圆检测+多帧稳定确认，对比度门限36抗蓝环反光）、
+  `wall_tracking_v2.py`（成对按键跳过旧参考位置/外观硬门限，保留尺寸/深度归一化）、
+  `wall_target_v2.py`（v2 路由）、`panel_web_v2.py`（模块别名入口）、`start_v2.py`（启动器）。
 
 ---
 

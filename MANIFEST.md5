@@ -107,7 +107,7 @@ f9fd70c81b9ae16727d6a96806b86ee5  ./GuideBot_wall_target_press_01/gravity_model.
 87c3c3f35762657d6620803cfb984e1b  ./GuideBot_wall_target_press_01/press_planner.py
 2b630dcd27f484312d59bf6cbd23963d  ./GuideBot_wall_target_reach_01/planner.py
 03dcabf5886292c12c892314d26f1781  ./GuideBot_wall_target_reach_01/wall_guard.hpp
-11163fcd99de785b409b5a671ddd79b4  ./README.md
+28df8404ebf2b59ca93e53d322a72456  ./README.md
 f4ffdeb165fea4313e5ca386836ae8f1  ./GuideBot_goal_press_11/arm_residual3/build/target_press_quick_deep8_retest04
 3a6b72c263a71ec6c99aef82c77d6b82  ./GuideBot_goal_press_11/arm_residual3/build_quick_deep8_retest04.sh
 41ecd94dcac44844da4df48c4fd19da0  ./GuideBot_goal_press_11/arm_residual3/target_press_quick_deep8_retest04.cpp
@@ -117,3 +117,8 @@ b1b951890dad1db409e6e0a4dad5902d  ./GuideBot_goal_press_11/run_forward_soft_r3z0
 42c9b3d3748d530d3b5be5e7f1500eab  ./GuideBot_goal_press_11/arm_residual3/build_quick_deep9_retest05.sh
 3614407fff3342d05913aaa1c938354b  ./GuideBot_goal_press_11/arm_residual3/target_press_quick_deep9_retest05.cpp
 d088823b90bc892d8a1d7f7593e1907f  ./GuideBot_goal_press_11/run_forward_soft_r3z0608retest0605.py
+595fe0e00239ce51b61f6c53918b36a3  ./GuideBot_vision_fast_20261213b/round_button_target_v2.py
+b8d1a362bd9b2f3dd34a594551d860a5  ./GuideBot_vision_fast_20261213b/wall_tracking_v2.py
+2446952f6c86b38782b2ab1da61a3a9e  ./GuideBot_vision_fast_20261213b/wall_target_v2.py
+5a0e6bada69ca2ff3e69fc7153f1ff6b  ./GuideBot_vision_fast_20261213b/panel_web_v2.py
+773c6a5d604e57e17e5f5663332e177c  ./GuideBot_vision_fast_20261213b/start_v2.py
