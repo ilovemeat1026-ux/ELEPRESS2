@@ -1,4 +1,4 @@
-# ELEPRESS2 — G1 电梯按钮自主按压 (retest0604 / 0603 / 学习成功轨迹版)
+# ELEPRESS2 — G1 电梯按钮自主按压 (retest0605 / 0604 / 0603 / 学习成功轨迹版)
 
 宇树 G1 EDU+ 人形机器人**自主按电梯按钮**的完整可运行包。本仓库包含
 `run_forward_soft_r3z0608retest06.py` 与 `run_forward_soft_r3z0608retest0602.py`
@@ -22,6 +22,11 @@
 > 人工边界 -1.60→-1.85rad 并配套新二进制 `deep8r2`（接触面限位 -33mm，
 > `target_press_quick_deep8_retest04`）；其余接近/视觉/底盘/速度/守卫与 0603 相同。
 > 运行 0604 同样使用 `lock04` 视觉。
+> **retest0605** 是 0604 的候选改进版（全新文件，0604 完全未动）：把 C++ 按压前贴墙
+> 守卫 1.5cm→1.0cm（修 hover 阶段 14.95mm 误停；同步 `--verify-plan` 下限 .025→.010），
+> 并把手臂对准目标右移 0.3cm（`AIM_LEFT_M .040→.037`）、下移 0.3cm
+> （`RAISE_Z_M .005→.002`）；3 轮上下左右扫按（含向下用力扫）沿用 wiggle9 不变。
+> 运行 0605 同样使用 `lock04` 视觉。
 > 另一个仓库 `ELEPRESS` 里的 r3z02/r3z03 是不同版本，两边不要混用。
 > retest04 / retest04b 与 wiggle6 仅作历史参考保留。
 
@@ -43,6 +48,7 @@ ELEPRESS2/                          # = $HOME (或任意工作根)
 │   ├── run_forward_soft_r3z0608retest0602.py # ★ 入口(0602): 再学习19:55两次成功(58站位)
 │   ├── run_forward_soft_r3z0608retest0603.py # ★ 候选入口(0603): 近站细步+1.5cm间隙放宽(未实跑)
 │   ├── run_forward_soft_r3z0608retest0604.py # ★ 候选入口(0604): 在0603上按压+2mm/肩俯仰-1.85(深按)
+│   ├── run_forward_soft_r3z0608retest0605.py # ★ 候选入口(0605): 0604 + 按压前守卫1.0cm + 对准右/下0.3cm
 │   ├── learned_approach_r3z0608retest06.py   # 06学习参考模块
 │   ├── learned_approach_r3z0608retest0602.py # 0602学习参考模块(含两次新成功轨迹)
 │   ├── run_forward_soft_r3z0608retest04b.py  # 历史参考(冻结版 04b 入口)
@@ -62,13 +68,16 @@ ELEPRESS2/                          # = $HOME (或任意工作根)
 │   ├── arm_residual3/              # 手臂控制器
 │   │   ├── target_press_quick_deep7_retest04.cpp
 │   │   ├── target_press_quick_deep8_retest04.cpp   # 0604 手臂控制器源码
+│   │   ├── target_press_quick_deep9_retest05.cpp   # 0605 手臂控制器源码(按压前守卫1.0cm)
 │   │   ├── acquire_settle2.hpp / contact_guard_quick_r3g.hpp /
 │   │   │   contact_retreat_policy.hpp / press_guard.hpp / press_guard_r2.hpp /
 │   │   │   quick_timing.hpp
 │   │   ├── build_quick_deep7_retest04.sh
 │   │   ├── build_quick_deep8_retest04.sh
+│   │   ├── build_quick_deep9_retest05.sh
 │   │   └── build/target_press_quick_deep7_retest04   # 预编译 aarch64
-│   │       └── build/target_press_quick_deep8_retest04 # 0604 预编译 aarch64
+│   │       ├── build/target_press_quick_deep8_retest04 # 0604 预编译 aarch64
+│   │       └── build/target_press_quick_deep9_retest05 # 0605 预编译 aarch64
 │   └── build/
 │       ├── base_adjust_soft4        # 预编译 aarch64
 │       └── leg_speed_probe          # 预编译 aarch64
@@ -153,7 +162,9 @@ cd GuideBot_vision_fast_20261213b
 
 ```bash
 cd GuideBot_goal_press_11
-# 候选改进版(0604): 在0603基础上按压再深2mm+肩俯仰规划范围-1.85rad（深按）
+# 候选改进版(0605): 0604 + 按压前守卫1.0cm + 对准右移/下移0.3cm
+OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest0605.py
+# 0604: 在0603基础上按压再深2mm+肩俯仰规划范围-1.85rad（深按）
 OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest0604.py
 # 0603: 近站细步(1.2~2.5cm)+接近路径离墙限1.5cm，减少最后来回微调
 OPENBLAS_NUM_THREADS=1 /usr/bin/python3 run_forward_soft_r3z0608retest0603.py
@@ -286,13 +297,37 @@ retest0603 实跑 `20261214_210916_917096` 对准准确且完整执行 391 路�
 > 并非真实撞墙（接触支撑模型间隙仍约 5cm）。如需继续跑可换站位让规划 hover
 > 间隙略大，或待后续新版本放宽此按压前守卫/增大 hover 间隙。
 
+### 5.5 retest0605 候选版（按压前守卫 1.0cm + 对准右/下 0.3cm）
+
+在 0604 基础上（全部为新文件，0604 及更早文件未动）：
+1. `arm_residual3/target_press_quick_deep9_retest05.cpp`（+ build 脚本/预编译二进制）：
+   仅把运行时按压前贴墙守卫 `measured_gap < .015 → .010`（提示改为 `below 1.0cm`），
+   `--verify-plan` 下限 `lowest>=.025 → .010` 同步；按压深度/扫按/肩俯仰 -1.85/
+   触面限位 -33mm/接触守卫/速度全部同 deep8r2。用 21:49 场景 plan 验证：
+   `--verify-plan` rc=0（min_waypoint_gap_m=0.015226）、`--verify-contact-plan` rc=0。
+2. `run_forward_soft_r3z0608retest0605.py`：
+   - `AIM_LEFT_M .040 → .037`（手臂对准目标右移 0.3cm，-y）；
+   - `RAISE_Z_M .005 → .002`（手臂对准目标下移 0.3cm，-z）；
+   - 其余代码字节同 0604（wiggle9 按压 +2mm/-1.85、锁定 04 视觉、soft4 底盘、
+     自动 PRESS 等均不变）。
+3. 扫按方向：wiggle9 原本就是 3 轮 `up / down / right / left` 四向扫按，每个方向
+   先离墙侧移、再在偏移处向墙内按到最深深度、最后回最深中心再按（含向下用力扫），
+   无需再改；0605 沿用。
+
+| 文件 | md5 |
+| --- | --- |
+| `run_forward_soft_r3z0608retest0605.py` | `d088823b90bc892d8a1d7f7593e1907f` |
+| `arm_residual3/target_press_quick_deep9_retest05.cpp` | `3614407fff3342d05913aaa1c938354b` |
+| `arm_residual3/build_quick_deep9_retest05.sh` | `42c9b3d3748d530d3b5be5e7f1500eab` |
+| `arm_residual3/build/target_press_quick_deep9_retest05` | `8e24e920ffe1f485389ccf11aa24b1b0` |
+
 ---
 
 ## 6. 预编译二进制与重建（可选）
 
 已附带 aarch64 预编译（可直接运行）：`base_adjust_soft4`、`leg_speed_probe`、
 `target_press_quick_deep7_retest04`、`target_press_quick_deep8_retest04`、
-`read_state_pose`、`read_state_pose_safe`、
+`target_press_quick_deep9_retest05`、`read_state_pose`、`read_state_pose_safe`、
 视觉 `stream_fast`/`stream_rgbd`。
 
 如需在本机重建（脚本内含 `--check` 自检，只编译不运动）：
@@ -300,6 +335,7 @@ retest0603 实跑 `20261214_210916_917096` 对准准确且完整执行 391 路�
 bash GuideBot_goal_press_11/build_quick_soft4.sh               # base_adjust_soft4
 bash GuideBot_goal_press_11/arm_residual3/build_quick_deep7_retest04.sh  # 手臂控制器(0603)
 bash GuideBot_goal_press_11/arm_residual3/build_quick_deep8_retest04.sh  # 手臂控制器(0604)
+bash GuideBot_goal_press_11/arm_residual3/build_quick_deep9_retest05.sh  # 手臂控制器(0605)
 bash GuideBot_arm_geometry_01/build_read_state_pose.sh         # 读状态
 bash GuideBot_arm_geometry_01/build_read_state_pose_safe.sh
 # 视觉推流二进制: stream_fast.cpp（g++ + RealSense/OpenCV），按现场 SDK 编译
