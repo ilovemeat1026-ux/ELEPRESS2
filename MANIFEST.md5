@@ -89,6 +89,8 @@ b096878c40adab33ec08dade8cfe3354  ./GuideBot_vision_fast_20261213b/lowrate_mjpeg
 d401e2d7adf61b604c12cc48678e1d27  ./GuideBot_vision_fast_20261213b/panel_web_v5.py
 54af4d31f42f92d74f43d416a2d78f05  ./GuideBot_vision_fast_20261213b/panel_web_v6.py
 64e150217cf19792dc9ef539ad02bc65  ./GuideBot_vision_fast_20261213b/panel_web_v7.py
+fcedc96dd35154b10ffd9ac5ee83f7d9  ./GuideBot_vision_fast_20261213b/panel_web_v8.py
+b1bf5a02d8aaa8bdc8c5e9d41f39fae2  ./GuideBot_vision_fast_20261213b/panel_web_v9.py
 0cdb83105b1804204dde570c25901d65  ./GuideBot_vision_fast_20261213b/preview.py
 66131251fc313e627d24372a0c9a2503  ./GuideBot_vision_fast_20261213b/raise_plan.py
 c059f67ddc8dd5265acc032a09c66a44  ./GuideBot_vision_fast_20261213b/reconnect_check.js
@@ -101,6 +103,8 @@ efca0f2182cded633cee4bc033bed6c6  ./GuideBot_vision_fast_20261213b/round_button_
 cf5c55fc0e41b0de980d1bea79739179  ./GuideBot_vision_fast_20261213b/round_button_target_v5.py
 f5311d4467dcefb783bb74d73dd87fa1  ./GuideBot_vision_fast_20261213b/round_button_target_v6.py
 eefadbccc79490b36e46157c24f7732e  ./GuideBot_vision_fast_20261213b/round_button_target_v7.py
+e0f936f56288e364584dddbcc8e59275  ./GuideBot_vision_fast_20261213b/round_button_target_v8.py
+64ce3cbec7c919566901a8af7b1c0280  ./GuideBot_vision_fast_20261213b/round_button_target_v9.py
 7a62c9c62cf6d0e001f0f849fcd3fadd  ./GuideBot_vision_fast_20261213b/run_arm_jog.py
 48e167c635a36c24d66cb53d8c2f18d5  ./GuideBot_vision_fast_20261213b/run_reach02_test.py
 514de76b164c8add979fa6e85b2ecdbd  ./GuideBot_vision_fast_20261213b/run_reach_test.py
@@ -117,6 +121,8 @@ b7896baebedf2c6b77bfb18207be36b8  ./GuideBot_vision_fast_20261213b/run_wall_4dof
 d4628966e9a0fabc7a3672e917151c2c  ./GuideBot_vision_fast_20261213b/start_v5.py
 e17e510e5038fc77d95f80181e839164  ./GuideBot_vision_fast_20261213b/start_v6.py
 bf0b0a5f8d88348fddd898cd8849feb7  ./GuideBot_vision_fast_20261213b/start_v7.py
+b95c685f25e28b6f2feaf562b6d241c1  ./GuideBot_vision_fast_20261213b/start_v8.py
+b6b088146d902093ae113ea5f5b2d181  ./GuideBot_vision_fast_20261213b/start_v9.py
 43444eda258b67cfb87fa58365791c0d  ./GuideBot_vision_fast_20261213b/stream_fast
 a151cae23275552e7e703b0f92be9dcb  ./GuideBot_vision_fast_20261213b/stream_fast.cpp
 241b36474522a874e4007e898e1b0da0  ./GuideBot_vision_fast_20261213b/stream_rgbd
@@ -131,6 +137,8 @@ d36b0ef625f842eebc99910396b091eb  ./GuideBot_vision_fast_20261213b/visual_refere
 626cdcf94ea0ba0d66cb9acbc1f80016  ./GuideBot_vision_fast_20261213b/wall_target_v5.py
 7ae1c676b799c24cee6ddbc7089b7c4b  ./GuideBot_vision_fast_20261213b/wall_target_v6.py
 26c58a942ffa29d1a2b7b9b811c5a50a  ./GuideBot_vision_fast_20261213b/wall_target_v7.py
+8839e62803d5f9b3b40383d9e7e25bfa  ./GuideBot_vision_fast_20261213b/wall_target_v8.py
+76943ceeabd15569686ebadd8c661e5e  ./GuideBot_vision_fast_20261213b/wall_target_v9.py
 b3189657fad410b6899d95f0c964e891  ./GuideBot_vision_fast_20261213b/wall_tracking.py
 67c731ebc5677091d08293e56f185161  ./GuideBot_vision_fast_20261213b/wall_tracking_events.py
 b8d1a362bd9b2f3dd34a594551d860a5  ./GuideBot_vision_fast_20261213b/wall_tracking_v2.py
@@ -139,6 +147,8 @@ f4041e431ac304d9d27f33e265a8e70f  ./GuideBot_vision_fast_20261213b/wall_tracking
 094ea1ee0e13eba9131b7a323c7eb106  ./GuideBot_vision_fast_20261213b/wall_tracking_v5.py
 e38c2a62ec83d367427e724b339b6df4  ./GuideBot_vision_fast_20261213b/wall_tracking_v6.py
 699692fc3bc3dfcaa22e2a356c6dc110  ./GuideBot_vision_fast_20261213b/wall_tracking_v7.py
+4c898a50c3762bc8b1fe3d9dac696f12  ./GuideBot_vision_fast_20261213b/wall_tracking_v8.py
+666cdf52407d4ea3f4770f6a66bfd5b3  ./GuideBot_vision_fast_20261213b/wall_tracking_v9.py
 154989fd40db61ce7c3032b0b26a84e4  ./GuideBot_vision_fast_20261213b/web_latency_check.js
 f5136018f3f15e3a9b5e62e22b11a59a  ./GuideBot_vision_fast_20261213b/working_pose.py
 f9fd70c81b9ae16727d6a96806b86ee5  ./GuideBot_wall_target_press_01/gravity_model.py
@@ -147,4 +157,4 @@ f9fd70c81b9ae16727d6a96806b86ee5  ./GuideBot_wall_target_press_01/gravity_model.
 87c3c3f35762657d6620803cfb984e1b  ./GuideBot_wall_target_press_01/press_planner.py
 2b630dcd27f484312d59bf6cbd23963d  ./GuideBot_wall_target_reach_01/planner.py
 03dcabf5886292c12c892314d26f1781  ./GuideBot_wall_target_reach_01/wall_guard.hpp
-30f80d8238c3622395c5c0e9bbe1a04d  ./README.md
+aec30e8e64c79a6f89c982563a0ec69d  ./README.md

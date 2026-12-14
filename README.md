@@ -1,4 +1,4 @@
-# ELEPRESS2 — G1 电梯按钮自主按压 (retest0605 / 0609 / 视觉 v7 / v4 / v3 / 0604 / 0603 / 学习成功轨迹版)
+# ELEPRESS2 — G1 电梯按钮自主按压 (retest0605 / 0609 / 视觉 v9 / v8 / v7 / v4 / v3 / 0604 / 0603 / 学习成功轨迹版)
 
 宇树 G1 EDU+ 人形机器人**自主按电梯按钮**的完整可运行包。本仓库包含
 `run_forward_soft_r3z0608retest06.py` 与 `run_forward_soft_r3z0608retest0602.py`
@@ -32,7 +32,7 @@
 > 每帧全帧成对圆检测并做多帧一致确认（稳定圆形），对比度门限 36 拒绝机器人头蓝环反光；
 > 当前帧稳定成对按键不再被旧参考位置/外观门限拒绝，行走靠近时的位移与缩放可连续识别。
 > 启动方式见第 4 节（端口仍 8765，`lock04` 透明兼容）。
-> **视觉 v3（当前推荐；全新文件，旧版与 v2 完全未动）**：新增
+> **视觉 v3（历史参考；全新文件，旧版与 v2 完全未动）**：新增
 > `round_button_target_v3.py`、`wall_tracking_v3.py`、`wall_target_v3.py`、
 > `panel_web_v3.py`、`start_v3.py`：先在全分辨率定位竖直黑色按键长条（排除边缘截断/
 > 非暗色长条），再只在长条 ROI 内用轮廓+Hough 找银色圆按钮（远处小按钮也能同时检出
@@ -41,7 +41,7 @@
 > 配对丢失时继续单按钮锁定；转弯/移动后重新捕获需连续两帧几何一致才重新锁定。
 > 对旧参考的位置/面积/外观硬门限在长条锁定候选中不再生效，因此走进电梯/转向后
 > 仍能稳定识别；启动方式见第 4 节。
-> **视觉 v4（当前推荐；全新文件，v3/v2/旧版完全未动）**：新增
+> **视觉 v4（历史参考；全新文件，v3/v2/旧版完全未动）**：新增
 > `round_button_target_v4.py`、`wall_tracking_v4.py`、`wall_target_v4.py`、
 > `panel_web_v4.py`、`start_v4.py`：专门抗强反光/眩光/低对比度/模糊/噪声/压缩。
 > 仍先定位黑色长条（新增相对暗度回退与容缝，反光把长条切段也能连起来），但只允许
@@ -59,7 +59,7 @@
 > `round_button_target_v6.py`、`wall_tracking_v6.py`、`wall_target_v6.py`、
 > `panel_web_v6.py`、`start_v6.py`：v4 先验定点 + v3 黑色长条跟踪 + 上下行跳变拒绝
 > （角色变化/垂直门/水平门/半径比，连续10次拒绝才重新武装）。
-> **视觉 v7（当前推荐；全新文件，v6/v5/v4/v3/v2/旧版完全未动）**：新增
+> **视觉 v7（已由 v8/v9 取代；全新文件，v6/v5/v4/v3/v2/旧版完全未动）**：新增
 > `round_button_target_v7.py`、`wall_tracking_v7.py`、`wall_target_v7.py`、
 > `panel_web_v7.py`、`start_v7.py`：**v4 作为导航结束的先验**（稳健定点上下行按钮一次），
 > 之后改用 **v2 的银色圆+光流跟踪**（每帧绝对圆测量，不累积条带偏移漂移；约 15-19ms/帧）；
@@ -67,6 +67,27 @@
 > 水平门 max(28,1.6×半径)+速度项、半径比 0.5~2.0、未配对单点再获取垂直跳拒绝；
 > 漏检时预测保持 ≤0.45s，连续 10 次拒绝才重新武装。离线 70 帧测试（正常/快速/噪声/
 > 上方遮挡陷阱）：0 次上下行跳变，跟踪误差 mean≈0.09px；启动方式见第 4 节。
+> **视觉 v8（全新文件，v7 及更早完全未动）**：新增 `round_button_target_v8.py`、
+> `wall_tracking_v8.py`、`wall_target_v8.py`、`panel_web_v8.py`、`start_v8.py`：
+> 修 v7 走路偶发漂移——① 弱分支（local_circle_flow / single_reacquire / 未配对）需
+> 连续两帧速度补偿后几何一致（残差 ≤max(5,0.35r)，半径比 0.8~1.25，间隔 ≤0.12s）才转为
+> `v8_weak_confirmed_*` 测量，未确认帧发 `v8_temporal_hold`（`measurement_valid=False`）；
+> ② 成对强结果（`v2_full_pair_stable`/`v2_pair_reacquire`）直接采信并重锚；
+> ③ weak-only 持续 >0.8s 触发 v4 re-anchor；④ hold 帧只显示预测位置，不喂 Kalman/
+> 稳定度窗口。离线 70 帧测试（正常/快速/噪声/遮挡陷阱/眩光）：0 跳变，
+> 非 hold 误差 mean≈0.06px；启动方式见第 4 节。
+> **视觉 v9（当前推荐；全新文件，v8 及更早完全未动）**：新增
+> `round_button_target_v9.py`（复用 v8 跟踪器）、`wall_tracking_v9.py`（v8 同跟踪，
+> `vision_variant=wall_vision_auto_acquire_v9`）、`wall_target_v9.py`、`panel_web_v9.py`、
+> `start_v9.py`：**启动即自动识别，无需任何人工冻结/框选/保存/标定**。
+> 若已有 `wall_target/current.json` 仍优先使用；没有参考时从实时画面用 v4 黑条+银色圆对
+> 检测自动取 `upper` 圆按钮、自动算深度并在内存生成参考（`auto_acquired=True`，
+> 只采一次保持 tracker key 稳定），之后走 v8 的 v4 先验 + 一致性校验 v2 跟踪；
+> 画面暂无按钮时输出 `search_mode=auto_acquire_search`、`reference_saved=False`，
+> 按钮一出现约 2 帧内自动锁定（`round_button_auto_lock`）。`detected`/`reference_saved`/
+> `updated_at`/`center_filtered` 等字段与旧驱动完全兼容（`lock04` 透明可用）。
+> 离线验证：自动参考 center=[406.7,273.2]、r=18.28、upper、depth=0.564m，与人工保存参考一致；
+> 启动方式见第 4 节。
 > **retest0609（全新文件，0605 完全未动）**：只把 0605 中“无历史且持续识别不到按钮”
 > 的恢复分支从盲退改为盲进（每次 5cm，最多 60cm，到达上限即停车不再后退），其余
 > 接近/按压/视觉/底盘/守卫逻辑与 0605 完全一致，配合视觉 v3 使用。
@@ -172,7 +193,8 @@ ELEPRESS2/                          # = $HOME (或任意工作根)
 2. **视觉服务数据目录**（自动生成，无需手动放）：
    `/home/lxy/.local/state/guidebot/hand_tracking_05/panel_ui/{captures,references}`
    由 `panel_web.py` 在首次采集时创建（含 1.9GB 历史采集，**未随仓库上传**）。
-   队友首次使用需重新“标定/采集”目标按钮参考。
+   视觉 v9 不需要人工保存目标参考：无 `wall_target/current.json` 时自动从实时画面
+   获取上行圆按钮参考；只有想固定某一按键时才需在 `/wall` 页冻结框选保存（可选）。
 
 3. **换机器时改 BASE IP**（当前机器人 Tailscale `100.101.36.77:8765`）：
    ```bash
@@ -214,7 +236,7 @@ sleep 1
   `wall_tracking_v2.py`（成对按键跳过旧参考位置/外观硬门限，保留尺寸/深度归一化）、
   `wall_target_v2.py`（v2 路由）、`panel_web_v2.py`（模块别名入口）、`start_v2.py`（启动器）。
 
-视觉 v3（当前推荐；黑色长条引导 + 全分辨率圆检测 + 抗蓝光 + 防跳变锁定）：
+视觉 v3（历史参考；黑色长条引导 + 全分辨率圆检测 + 抗蓝光 + 防跳变锁定）：
 
 ```bash
 cd GuideBot_vision_fast_20261213b
@@ -238,7 +260,7 @@ ps -eo pid,args | grep '[p]anel_web'  # 应看到 panel_web_v3.py
   重新人工选取保存也自动走 v3（建议选上行按钮保存）。
 - 切换回旧版/v2 时先 `pkill -f '[p]anel_web'`，再分别 `start.py` / `start_v2.py`。
 
-视觉 v4（当前推荐；抗强反光/低对比度/模糊的黑色长条圆按钮集成检测）：
+视觉 v4（历史参考；抗强反光/低对比度/模糊的黑色长条圆按钮集成检测）：
 
 ```bash
 cd GuideBot_vision_fast_20261213b
@@ -257,7 +279,7 @@ ps -eo pid,args | grep '[p]anel_web'  # 应看到 panel_web_v4.py
 - 网页/端口/API/`version` 字段不变，0609/0605 驱动透明兼容；离线 12 种退化
   216/216、空房间 0 误检。切换回 v3 先 `pkill -f '[p]anel_web'` 再 `start_v3.py`。
 
-视觉 v7（当前推荐；v4 先验定点 + v2 圆检测/光流跟踪 + 上下行跳变拒绝）：
+视觉 v7（历史参考；v4 先验定点 + v2 圆检测/光流跟踪 + 上下行跳变拒绝）：
 
 ```bash
 cd GuideBot_vision_fast_20261213b
@@ -277,7 +299,51 @@ ps -eo pid,args | grep '[p]anel_web'  # 应看到 panel_web_v7.py
     `role_locked` 候选跳过旧参考位置/面积/外观硬门限。
   - `wall_target_v7.py`：v7 路由；`panel_web_v7.py`/`start_v7.py`：入口与启动器。
 - 历史版本 v5（局部 ROI 快路径 ~7ms/帧）与 v6（v4 先验 + v3 跟踪）文件也保留在
-  目录中，分别用 `start_v5.py` / `start_v6.py` 启动；现推荐 v7。
+  目录中，分别用 `start_v5.py` / `start_v6.py` 启动。
+
+视觉 v8（历史参考；v7 + 弱分支两帧确认 + hold 不入滤波 + v4 重锚）：
+
+```bash
+cd GuideBot_vision_fast_20261213b
+pkill -f '[p]anel_web'                # 停掉旧版/v2~v8 任一视觉服务
+sleep 1
+/usr/bin/python3 start_v8.py          # 后台拉起 panel_web_v8.py，监听 :8765（preview_v8.log）
+ps -eo pid,args | grep '[p]anel_web'  # 应看到 panel_web_v8.py
+```
+
+- v8 新增（均在 `GuideBot_vision_fast_20261213b/`）：`round_button_target_v8.py`
+  （weak 分支两帧一致性确认 `v8_weak_confirmed_*`、未确认帧 `v8_temporal_hold`、
+  weak-only >0.8s 触发 v4 re-anchor、强成对结果直接采信重锚）、
+  `wall_tracking_v8.py`（`vision_variant=wall_vision_v4prior_v2track_v8`，temporal_hold
+  帧不更新 Kalman/稳定度）、`wall_target_v8.py`、`panel_web_v8.py`、`start_v8.py`。
+
+视觉 v9（当前推荐；v8 跟踪 + 启动自动识别，无需人工点击/标定）：
+
+```bash
+cd GuideBot_vision_fast_20261213b
+pkill -f '[p]anel_web'                # 停掉旧版/v2~v9 任一视觉服务
+sleep 1
+/usr/bin/python3 start_v9.py          # 后台拉起 panel_web_v9.py，监听 :8765（preview_v9.log）
+ps -eo pid,args | grep '[p]anel_web'  # 应看到 panel_web_v9.py
+```
+
+- v9 新增（均在 `GuideBot_vision_fast_20261213b/`）：
+  - `round_button_target_v9.py`：复用 v8 跟踪器（candidates / RoundButtonTracker）。
+  - `wall_tracking_v9.py`：同 v8 关联/卡尔曼/稳定度，
+    `vision_variant=wall_vision_auto_acquire_v9`。
+  - `wall_target_v9.py`：**自动获取参考**。有 `wall_target/current.json` 时优先用旧参考；
+    没有时 `auto_reference()` 用 v4 黑条+银色圆对检测从当前帧自动选 `upper` 圆按钮
+    （取离画面中心最近的一对）、自动算深度、在内存生成参考并缓存
+    `state.auto_wall_reference`，之后走 v8 的 v4 先验 + v2 跟踪管线。
+    暂无按钮时 `search_mode=auto_acquire_search`、`reference_saved=False`；
+    锁定后 `round_button_auto_stable/lock/search`、`reference_saved=True`，
+    `auto_reference` 字段标明是否自动参考；`/api/wall/status` 其余字段兼容旧驱动。
+  - `panel_web_v9.py`/`start_v9.py`：入口与启动器（`panel_web_v9` 同样写死
+    `/home/lxy/...` 路径，换机按第 3 节修改）。
+- 依赖闭包：v9 的 `round_button_target_v9.py` 导入 `round_button_target_v8.py`，
+  `wall_tracking_v9.py` 来自 v8，v8 又依赖 v4/v2（均已在包内）。
+- 网页/端口/API 不变：`http://<机器人IP>:8765/`、`/wall`；v9 启动后
+  `http://<机器人IP>:8765/wall` 直接显示自动跟踪，无需在页面做任何操作。
 
 ---
 
