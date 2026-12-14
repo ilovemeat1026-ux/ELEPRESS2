@@ -219,5 +219,5 @@ class WallTracker:
                 center_filtered=None if filtered is None else filtered.tolist(),target=chosen,
                 reference_saved=reference is not None,robot_control=False,contact_verified=False,jpeg=jpg.tobytes(),
                 status='stable' if stable else 'settling' if chosen else 'lost',candidates=len(candidates),updated_at=now,
-                version='wall_vision_continuous_03',association_diagnostics=getattr(self,'association_diagnostics',[]),search_roi=search_roi,search_mode=search_mode or ('full' if search_roi is None else 'local'),**metrics)
+                version='wall_vision_continuous_01',vision_variant='wall_vision_black_strip_v3',association_diagnostics=getattr(self,'association_diagnostics',[]),search_roi=search_roi,search_mode=search_mode or ('full' if search_roi is None else 'local'),**metrics)
             return self.cache

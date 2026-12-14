@@ -414,7 +414,7 @@ retest0609（新文件，0605 完全未动；仅一处分支差异）：
 | 文件 | md5 |
 | --- | --- |
 | `GuideBot_vision_fast_20261213b/round_button_target_v3.py` | `b38bbe4c3bf2207bd7167d7fe383a3dc` |
-| `GuideBot_vision_fast_20261213b/wall_tracking_v3.py` | `1c1c7e7711af38eec230e6df0e9aa7e0` |
+| `GuideBot_vision_fast_20261213b/wall_tracking_v3.py` | `f4041e431ac304d9d27f33e265a8e70f` |
 | `GuideBot_vision_fast_20261213b/wall_target_v3.py` | `767f8e181dd3a06c6dd03c2e3562d5ec` |
 | `GuideBot_vision_fast_20261213b/panel_web_v3.py` | `4cdfecbd6f3c4ec45766d9c62ebe1fb6` |
 | `GuideBot_vision_fast_20261213b/start_v3.py` | `12ed3b729c59c03dbc7af145a1a3e1cc` |
